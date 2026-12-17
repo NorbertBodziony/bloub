@@ -25,8 +25,10 @@ export const frame = new BotEngine().sample(0)
 export const controller = () => bot
 
 // la peluche, par son sous-chemin : props typees, catalogues exportes
-import { PLUSH_CHARACTERS, PLUSH_SHAPES, PlushBot, plushExpression, type PlushState } from '@norbert_bodziony/bloub/plush'
+import { PLUSH_CHARACTERS, PLUSH_SHAPES, PlushBot, type PlushState } from '@norbert_bodziony/bloub/plush'
+import { bodyTintRamp, plushExpression } from '@norbert_bodziony/bloub/plush/appearance'
 
+export const fur = bodyTintRamp('#3b93f0')
 const plushState: PlushState = 'thinking'
 export const plushConsumer = (
   <>

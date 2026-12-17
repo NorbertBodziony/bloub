@@ -41,6 +41,9 @@ try {
     'dist/package/plush.js',
     'dist/package/plush-server.js',
     'dist/package/types/plush/index.d.ts',
+    'dist/package/appearance.js',
+    'dist/package/appearance-server.js',
+    'dist/package/types/plush/appearance.d.ts',
     'dist/package/assets/boule.webp'
   ]) {
     if (!packedPaths.includes(required)) throw new Error(`Missing package file: ${required}`)
@@ -62,6 +65,17 @@ try {
     for (const path of [file, ...imports]) {
       const text = readFileSync(join(root, path), 'utf8')
       if (/\.webp|PlushBot|plush/i.test(text)) throw new Error(`${path} pulls plush code into the main entry`)
+    }
+  }
+
+  const pending = new Set(['dist/package/appearance.js', 'dist/package/appearance-server.js'])
+  for (const file of pending) {
+    const code = readFileSync(join(root, file), 'utf8')
+    if (/\.webp|import\.meta|document\.|FileReader|solid-js|@solidjs\/web/.test(code)) {
+      throw new Error(`${file} needs a browser or a UI runtime`)
+    }
+    for (const [, path] of code.matchAll(/from\s*["'](\.\/[^"']+)["']/g)) {
+      pending.add(join(dirname(file), path))
     }
   }
 

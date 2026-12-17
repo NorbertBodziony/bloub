@@ -14,6 +14,5 @@ export {
   type PlushShapeId,
   type PlushState
 } from './catalogue.js'
-export { tintRamp } from './tint.js'
-export { plushExpression } from './motion.js'
+export { plushExpression, tintRamp } from './appearance.js'
 export { DEFAULT_TRANSITION, PLUSH_TRANSITIONS, type PlushTransition } from './transition.js'

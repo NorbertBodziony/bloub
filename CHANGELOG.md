@@ -5,6 +5,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-17
+
 ### Fixed
 
 - Tinted plush bodies have clearer fur and less haze at the edges on light backgrounds.
@@ -18,6 +20,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `plushExpression(id, size)` in `@norbert_bodziony/bloub/plush` selects the same face
   for avatars whose display width comes from CSS.
+- Native renderers can use `@norbert_bodziony/bloub/plush/appearance` for the same
+  eyes, colour ramps and edge threshold without loading a browser component.
 
 ### Changed
 

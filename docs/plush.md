@@ -287,6 +287,13 @@ after rounding the ramp to bytes. This gives the fur more contrast. It reduces o
 faintest edge pixels. An alpha value below 22 out of 255 becomes `max(0, 2 * alpha - 22)`.
 The original `tintRamp` output, the thinking dots and the notification ball stay unchanged.
 
+Native renderers can import the same calculations from
+`@norbert_bodziony/bloub/plush/appearance`. Use `plushExpression(id, width)` for the
+face, `bodyTintRamp(hex)` for the body and `tintRamp(hex)` for the balls. Each ramp
+has 256 RGB triples in grey level order. The input colour is `#rrggbb`.
+`BODY_EDGE_ALPHA` is the threshold in bytes. For a shader with a normalised alpha
+channel, use `clamp(2 * alpha - BODY_EDGE_ALPHA / 255, 0, alpha)` on the body.
+
 The renderer applies the ramp once per image, colour and part. It caches the result as a `data:` URL.
 Nothing runs in the render loop, which already costs a layout and a paint per frame.
 It is a `data:` URL and not an object URL because a Content Security Policy that allows

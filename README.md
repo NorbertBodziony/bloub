@@ -158,6 +158,10 @@ turns like a coin and swaps edge-on; `transition` picks another way: `pop`, `war
 the face size yourself. The `paused` prop works as on `BloubBot`. The images are separate files that
 your bundler emits; only the ones a bot shows are fetched. [docs/plush.md](docs/plush.md) has the details.
 
+Native renderers can import `plushExpression`, `bodyTintRamp`, `tintRamp` and
+`BODY_EDGE_ALPHA` from `@norbert_bodziony/bloub/plush/appearance`. This entry has
+no component, browser API or image dependency.
+
 ## Changes
 
 [CHANGELOG.md](CHANGELOG.md), one entry per release — which is how you tell whether the

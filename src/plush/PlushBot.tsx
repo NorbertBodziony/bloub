@@ -18,6 +18,7 @@ import {
   type PlushShapeId,
   type PlushState
 } from './catalogue.js'
+import { plushExpression } from './appearance.js'
 import type { PlushPassage } from './body.js'
 import PlushLayer from './layer.js'
 import {
@@ -33,11 +34,10 @@ import {
   lookOf,
   morphOf,
   padFadeToggle,
-  plushExpression,
   type DotsTrack,
   type PadFade
 } from './motion.js'
-import { tinted, type TintPart } from './tint.js'
+import { tinted, type TintPart } from './tint-image.js'
 import { DEFAULT_TRANSITION, DUREE, rendu as etapeA, type PlushTransition } from './transition.js'
 
 export interface PlushBotProps {
