@@ -56,6 +56,18 @@ export function tintRamp(hex: string, { gamma, sheen } = TINT): Uint8ClampedArra
   return out
 }
 
+export type TintPart = 'body' | 'ball'
+const BODY_GAMMA = 1.18
+const BODY_EDGE_ALPHA = 22
+
+function bodyRamp(hex: string): Uint8ClampedArray {
+  const ramp = tintRamp(hex)
+  for (let i = 0; i < ramp.length; i++) {
+    ramp[i] = Math.round(255 * (ramp[i]! / 255) ** BODY_GAMMA)
+  }
+  return ramp
+}
+
 const cache = new Map<string, Promise<string>>()
 
 /** Le blob en URL `data:`, sans passer par une URL d'objet. */
@@ -79,9 +91,8 @@ function charge(url: string): Promise<HTMLImageElement> {
   })
 }
 
-/** L'URL `data:` du corps `url` teint en `hex`, calculee une fois. Navigateur seulement. */
-export function tinted(url: string, hex: string): Promise<string> {
-  const clef = `${hex.toLowerCase()} ${url}`
+export function tinted(url: string, hex: string, part: TintPart): Promise<string> {
+  const clef = `${part} ${hex.toLowerCase()} ${url}`
   let pending = cache.get(clef)
   if (!pending) {
     pending = charge(url).then((img) => {
@@ -91,7 +102,8 @@ export function tinted(url: string, hex: string): Promise<string> {
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!
       ctx.drawImage(img, 0, 0)
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-      const ramp = tintRamp(hex)
+      const ramp = part === 'body' ? bodyRamp(hex) : tintRamp(hex)
+      const edge = part === 'body' ? BODY_EDGE_ALPHA : 0
       const px = data.data
       // le corps gris a R = G = B : le canal rouge suffit comme index
       for (let i = 0; i < px.length; i += 4) {
@@ -99,6 +111,8 @@ export function tinted(url: string, hex: string): Promise<string> {
         px[i] = ramp[g]!
         px[i + 1] = ramp[g + 1]!
         px[i + 2] = ramp[g + 2]!
+        const alpha = px[i + 3]!
+        if (alpha < edge) px[i + 3] = Math.max(0, 2 * alpha - edge)
       }
       ctx.putImageData(data, 0, 0)
       return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92)).then((blob) =>

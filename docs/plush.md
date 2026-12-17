@@ -223,10 +223,32 @@ eye shortened by what that squash takes off its image on screen, rebuilt from pi
 expression's, never a squashed photo. A blink on `somnolent` closes the lids from that eye
 down.
 
-## Small avatars: `eyeScale` and `paused`
+## Small avatars
 
-At 24 to 40 px the fitted eyes read too small. `eyeScale` (CHOSEN, 1 by default) grows
-the face for that, and only in the layer: the engine is not touched. Three ways were tried:
+For a tinted shape, set `size` to the display width in CSS pixels. The neutral face looks
+more directly at the viewer. If both eyes are narrow, the pads get wider at small sizes.
+The adjustment keeps their centres in place. Wide expressions keep their original size.
+
+| Display width | Added eye width |
+| --- | ---: |
+| Up to 20 px | 34% |
+| Over 20 through 32 px | 22% |
+| Over 32 through 70 px | 15% |
+| Over 70 px or no size | 0% |
+
+The six characters keep their fitted faces. A full `BotExpression` passes through unchanged.
+If CSS sets the display width independently of `size`, use the measured width with
+`plushExpression`. The function returns the same object while the expression and size range
+stay the same. Treat that object as read-only.
+
+```tsx
+import { PlushBot, plushExpression } from '@norbert_bodziony/bloub/plush'
+
+<PlushBot shape="fantome" color="#8b5cf6" expression={plushExpression('neutre', width())} />
+```
+
+Set `eyeScale` to disable automatic widening and scale the whole face in the layer.
+The original design considered three ways to scale the face.
 
 - each eye scaled about its own centre: the outer eye went through the rim of narrow
   shapes (`squircle`, `carre`, `capsule`);
@@ -260,7 +282,12 @@ quantile with the baked body. The median stays the requested colour: an exposure
 fitted a little better, but only because Malu's baked body is darker than its ink, which
 is a property of that one generation (Yoshi's is lighter than its own).
 
-The ramp is applied **once per (image, colour)** on a canvas and kept as a `data:` URL.
+On a tinted body, the renderer raises each normalised colour channel to the power 1.18
+after rounding the ramp to bytes. This gives the fur more contrast. It reduces only the
+faintest edge pixels. An alpha value below 22 out of 255 becomes `max(0, 2 * alpha - 22)`.
+The original `tintRamp` output, the thinking dots and the notification ball stay unchanged.
+
+The renderer applies the ramp once per image, colour and part. It caches the result as a `data:` URL.
 Nothing runs in the render loop, which already costs a layout and a paint per frame.
 It is a `data:` URL and not an object URL because a Content Security Policy that allows
 `img-src 'self' data:` blocks `blob:`, and the body then stays empty. The encoding still

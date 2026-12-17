@@ -319,7 +319,9 @@ describe('formes du personnalisateur', () => {
    */
   it('la table se batit en quelques millisecondes', () => {
     const t = performance.now()
-    POUR_TESTS.batir()
+    for (const entries of POUR_TESTS.batir().values()) {
+      for (const resolve of entries.values()) resolve()
+    }
     expect(performance.now() - t).toBeLessThan(200)
   })
 })

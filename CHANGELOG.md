@@ -5,6 +5,24 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Tinted plush bodies have clearer fur and less haze at the edges on light backgrounds.
+  The thinking dots, notification ball and six preset characters keep their colours.
+- Small tinted shapes have wider eyes when the expression has narrow eyes. The neutral
+  face looks closer to the centre. Set `eyeScale` to control the face size manually.
+- Frozen avatars show the current shape, eye size and gaze even on the first frame.
+  A change to `fps` uses the new frame limit without an untracked read in Solid.
+
+### Added
+
+- `plushExpression(id, size)` in `@norbert_bodziony/bloub/plush` selects the same face
+  for avatars whose display width comes from CSS.
+
+### Changed
+
+- Bloub calculates each eye offset on first use and keeps it for later frames.
+
 ## [0.7.0] — 2026-11-21
 
 ### Added

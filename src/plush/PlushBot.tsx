@@ -33,10 +33,11 @@ import {
   lookOf,
   morphOf,
   padFadeToggle,
+  plushExpression,
   type DotsTrack,
   type PadFade
 } from './motion.js'
-import { tinted } from './tint.js'
+import { tinted, type TintPart } from './tint.js'
 import { DEFAULT_TRANSITION, DUREE, rendu as etapeA, type PlushTransition } from './transition.js'
 
 export interface PlushBotProps {
@@ -196,11 +197,13 @@ export default function PlushBot(props: PlushBotProps) {
     return bascule() ? p.apres : p.avant
   }
   const expression = createMemo<BotExpression>(() => {
-    const impose = faceOf(state(), cote().face ?? neutre)
+    const characterFace = cote().face
+    const impose = faceOf(state(), characterFace ?? neutre)
     if (impose) return impose
     const value = props.expression
-    if (value === undefined) return cote().face ?? neutre
-    return typeof value === 'string' ? (EXPRESSION_BY_ID.get(value) ?? neutre) : value
+    if (typeof value === 'object') return value
+    if (characterFace) return value === undefined ? characterFace : (EXPRESSION_BY_ID.get(value) ?? neutre)
+    return plushExpression(value, props.eyeScale === undefined ? props.size : undefined)
   })
   // `failed` donne aux deux yeux le patin de l'oeil le plus ouvert, comme a son visage
   const padsOf = (s: PlushState) => (s === 'failed' ? failedPads(cote().pads, cote().face ?? neutre) : cote().pads)
@@ -241,7 +244,11 @@ export default function PlushBot(props: PlushBotProps) {
   onCleanup(() => {
     vivant = false
   })
-  function teinture(source: () => { url: string; hex: string | null }, set: (v: string | null) => void) {
+  function teinture(
+    part: TintPart,
+    source: () => { url: string; hex: string | null },
+    set: (v: string | null) => void
+  ) {
     let jeton = 0
     createEffect(
       () => {
@@ -253,7 +260,7 @@ export default function PlushBot(props: PlushBotProps) {
         const n = ++jeton
         if (!hex) return void set(url)
         if (typeof document === 'undefined') return
-        tinted(url, hex).then(
+        tinted(url, hex, part).then(
           (v) => vivant && n === jeton && set(v),
           () => vivant && n === jeton && set(null)
         )
@@ -262,14 +269,15 @@ export default function PlushBot(props: PlushBotProps) {
   }
   // le corps : la clef porte la source, le reste de la demande est lu a l'arrivee
   teinture(
+    'body',
     () => demande().source,
     (url) => {
       const { source, ...d } = untrack(demande)
       arrive({ ...d, url })
     }
   )
-  teinture(() => ({ url: href(BALL), hex: ink() }), setDot)
-  teinture(() => ({ url: href(BALL), hex: NOTIF_BLUE }), setNotif)
+  teinture('ball', () => ({ url: href(BALL), hex: ink() }), setDot)
+  teinture('ball', () => ({ url: href(BALL), hex: NOTIF_BLUE }), setNotif)
 
   /*
    * Le regard. Toujours un script (jamais `null`) : chaque changement repart du DERNIER
