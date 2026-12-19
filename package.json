@@ -30,6 +30,10 @@
     "dist/package/plush-server.js",
     "dist/package/appearance.js",
     "dist/package/appearance-server.js",
+    "dist/package/openbot.js",
+    "dist/package/openbot-server.js",
+    "dist/package/openbot-appearance.js",
+    "dist/package/openbot-appearance-server.js",
     "dist/package/chunks",
     "dist/package/assets",
     "dist/package/types"
@@ -41,6 +45,18 @@
       "browser": "./dist/package/index.js",
       "import": "./dist/package/server.js",
       "default": "./dist/package/server.js"
+    },
+    "./openbot": {
+      "types": "./dist/package/types/plush/openbot.d.ts",
+      "browser": "./dist/package/openbot.js",
+      "import": "./dist/package/openbot-server.js",
+      "default": "./dist/package/openbot-server.js"
+    },
+    "./openbot/appearance": {
+      "types": "./dist/package/types/openbot/appearance.d.ts",
+      "browser": "./dist/package/openbot-appearance.js",
+      "import": "./dist/package/openbot-appearance-server.js",
+      "default": "./dist/package/openbot-appearance-server.js"
     },
     "./plush": {
       "types": "./dist/package/types/plush/index.d.ts",

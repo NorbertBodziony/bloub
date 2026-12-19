@@ -30,10 +30,13 @@ export const imagesPeluche = (copie: boolean): Plugin => ({
 export const packageEntries = {
   index: 'src/index.ts',
   plush: 'src/plush/index.ts',
+  openbot: 'src/plush/openbot.tsx',
+  'openbot-appearance': 'src/openbot/appearance.ts',
   appearance: 'src/plush/appearance.ts'
 }
 
 export default defineConfig({
+  base: './',
   publicDir: false,
   plugins: [solid(), imagesPeluche(true)],
   resolve: {
@@ -49,7 +52,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [/^@solidjs\/web(?:\/|$)/, /^solid-js(?:\/|$)/],
-      output: { chunkFileNames: 'chunks/[name]-[hash].js' }
+      output: { chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'assets/[name][extname]' }
     }
   }
 })

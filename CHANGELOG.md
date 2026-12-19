@@ -5,6 +5,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The `/openbot` entry has flat and plush OpenBot faces for `BloubBot`.
+  The plush face has charcoal stitches and uses the same eyelids as the other characters.
+  The `/openbot/appearance` entry has the colours, eye paths and expression for other renderers.
+
 ## [0.7.1] — 2026-12-17
 
 ### Fixed

@@ -83,6 +83,7 @@ export const PLUSH_STATES: readonly PlushState[] = ['idle', 'wink', 'wide', 'thi
  * `ajuste-yeux.py`).
  */
 export interface PlushPad {
+  layout?: 'capsule' | 'stitch'
   /** son identite (`padFade`, `failed`) : l'image couchee */
   file: string
   /** la gelule couchee et la gelule debout (`slices.ts`) */

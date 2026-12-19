@@ -25,6 +25,27 @@ import { PlushBot } from '@norbert_bodziony/bloub/plush'
 How those images were made, and how to make a new one, is in
 [tools/peluche/README.md](../tools/peluche/README.md).
 
+## OpenBot
+
+The optional `/openbot` entry keeps the OpenBot face out of the character and expression
+lists. The flat face follows the logo. The plush face uses the square body and
+`OPENBOT_FELT_EXPRESSION`. The charcoal eyes keep the same colour when the body changes.
+
+Each eye has a different stitch pattern. The two WebP files in `src/openbot/` follow
+the left and right paths of `OPENBOT_MARK`. Each texture has
+a transparent margin, wool fibres and a soft shadow. At 3 pixels per logo unit,
+each image is 384 pixels square. The stitches cover about 75.6 × 80.8 logo units.
+
+Use the `stitch` layout for a stitched pad. The diagonal threads cross the centre of
+the eye. A cut at the centre would break the threads as the eye moves. For tall expressions, the
+pad keeps its area with a maximum height of 1.32 times its width before projection.
+This keeps the stitches round when the eyes open wide. The eyelid closes over the
+whole pad. The other characters keep their capsule layout.
+
+The canvas portrait samples the idle pose once. It uses the same
+eye matrices and pad dimensions as the SVG. The body and the two eyes stay separate
+so that a renderer can move or sample each one independently.
+
 ## The body does not move
 
 The body is a still image: it does not breathe, squash, or morph (except while it changes,

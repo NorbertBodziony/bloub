@@ -136,6 +136,40 @@ screen once it is at rest, and resumes from it: an avatar that animates only on
 hover keeps one instance, rather than swapping a `frozenAt` bot for a live one,
 which jumps between two poses.
 
+### The OpenBot avatar
+
+Each preset sets the shape, colour, expression and drawing layer for `BloubBot`.
+You can set the state or size after the preset.
+
+```tsx
+import { BloubBot } from '@norbert_bodziony/bloub'
+import { OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR } from '@norbert_bodziony/bloub/openbot'
+
+const portraits = (
+  <>
+    <BloubBot {...OPENBOT_AVATAR} state="idle" size={80} />
+    <BloubBot {...OPENBOT_PLUSH_AVATAR} state="wink" frozenAt={0.8} size={96} />
+  </>
+)
+```
+
+Use `idle`, `wink`, `wide` or `notify` to keep the square face. `OPENBOT_AVATAR`
+uses the logo's pen strokes. `OPENBOT_PLUSH_AVATAR` follows the strokes with
+charcoal wool stitches and uses Bloub's eyelids and gaze. It shows the flat face
+on the server and until the textures load in the browser.
+
+For a canvas, use `await openBotFelt()` in the browser. You can pass a hex colour
+for the body. The eyes stay dark.
+Draw `body` first, then each piece in `eyes`. Use
+`ctx.drawImage(piece.image, piece.x, piece.y, piece.size, piece.size)` in the
+240 × 240 coordinate system. The first call prepares both eyes at the idle pose.
+Later calls reuse them.
+
+For a custom renderer, import `OPENBOT_MARK`, `OPENBOT_EXPRESSION` and
+`OPENBOT_FELT_EXPRESSION` from `@norbert_bodziony/bloub/openbot/appearance`.
+This entry has no UI or browser dependencies. The mark contains the colours
+and the eye polylines in a 240 × 240 view box.
+
 ### The plush bot
 
 ```tsx

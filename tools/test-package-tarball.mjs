@@ -44,6 +44,18 @@ try {
     'dist/package/appearance.js',
     'dist/package/appearance-server.js',
     'dist/package/types/plush/appearance.d.ts',
+    'dist/package/openbot.js',
+    'dist/package/openbot-server.js',
+    'dist/package/types/plush/openbot.d.ts',
+    'dist/package/types/plush/openbot-felt.d.ts',
+    'dist/package/openbot-appearance.js',
+    'dist/package/openbot-appearance-server.js',
+    'dist/package/types/openbot/appearance.d.ts',
+    'dist/package/assets/forme-carre.webp',
+    'dist/package/assets/fred-oeil0-x.webp',
+    'dist/package/assets/fred-oeil0-y.webp',
+    'dist/package/assets/openbot-charcoal-left.webp',
+    'dist/package/assets/openbot-charcoal-right.webp',
     'dist/package/assets/boule.webp'
   ]) {
     if (!packedPaths.includes(required)) throw new Error(`Missing package file: ${required}`)
@@ -68,7 +80,12 @@ try {
     }
   }
 
-  const pending = new Set(['dist/package/appearance.js', 'dist/package/appearance-server.js'])
+  const pending = new Set([
+    'dist/package/appearance.js',
+    'dist/package/appearance-server.js',
+    'dist/package/openbot-appearance.js',
+    'dist/package/openbot-appearance-server.js'
+  ])
   for (const file of pending) {
     const code = readFileSync(join(root, file), 'utf8')
     if (/\.webp|import\.meta|document\.|FileReader|solid-js|@solidjs\/web/.test(code)) {
@@ -199,6 +216,51 @@ render(
       '--input-type=module',
       '--eval',
       "import { PlushBot, PLUSH_CHARACTERS } from '@norbert_bodziony/bloub/plush'; if (typeof PlushBot !== 'function' || PLUSH_CHARACTERS.length !== 6) process.exit(1)"
+    ],
+    consumer
+  )
+
+  writeFileSync(
+    join(source, 'main.tsx'),
+    `import { render } from '@solidjs/web'
+import { BloubBot } from '@norbert_bodziony/bloub'
+import { OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR } from '@norbert_bodziony/bloub/openbot'
+
+render(
+  () => <><BloubBot {...OPENBOT_AVATAR} /><BloubBot {...OPENBOT_PLUSH_AVATAR} /></>,
+  document.getElementById('app')!
+)
+`
+  )
+  run('bunx', ['tsc', '--noEmit'], consumer)
+  run('bunx', ['vite', 'build', '--outDir', 'dist-openbot'], consumer)
+  const openBotImages = readdirSync(join(consumer, 'dist-openbot', 'assets')).filter((name) => name.endsWith('.webp'))
+  const textures = ['forme-carre', 'openbot-charcoal-left', 'openbot-charcoal-right', 'boule']
+  const missing = textures.filter((id) => !openBotImages.some((name) => name.startsWith(id)))
+  if (openBotImages.length !== textures.length || missing.length) {
+    throw new Error(`Expected only the OpenBot body, eyes and notification dot. Found: ${openBotImages.join(', ')}`)
+  }
+  run(
+    'node',
+    [
+      '--input-type=module',
+      '--eval',
+      `import assert from 'node:assert/strict'
+import { createComponent, renderToString } from '@solidjs/web'
+import { BloubBot, POSES } from '@norbert_bodziony/bloub'
+import { OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR } from '@norbert_bodziony/bloub/openbot'
+import { OPENBOT_MARK, OPENBOT_EXPRESSION, OPENBOT_FELT_EXPRESSION } from '@norbert_bodziony/bloub/openbot/appearance'
+assert.equal(OPENBOT_PLUSH_AVATAR.gaze().mix, 0)
+for (const preset of [OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR]) {
+  assert.equal(preset.expression, preset === OPENBOT_AVATAR ? OPENBOT_EXPRESSION : OPENBOT_FELT_EXPRESSION)
+  for (const state of ['idle', 'wink', 'wide', 'notify']) {
+    const svg = renderToString(() => createComponent(BloubBot, { ...preset, state, frozenAt: POSES[state] }))
+    assert.ok(svg.includes(OPENBOT_MARK.color))
+    assert.ok(svg.includes(OPENBOT_MARK.eyes.left))
+    assert.ok(svg.includes(OPENBOT_MARK.eyes.right))
+    assert.doesNotMatch(svg, /file:|NaN|undefined/)
+  }
+}`
     ],
     consumer
   )

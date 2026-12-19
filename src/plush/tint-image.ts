@@ -14,7 +14,7 @@ function enData(blob: Blob): Promise<string> {
   })
 }
 
-function charge(url: string): Promise<HTMLImageElement> {
+export function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
@@ -28,7 +28,7 @@ export function tinted(url: string, hex: string, part: TintPart): Promise<string
   const clef = `${part} ${hex.toLowerCase()} ${url}`
   let pending = cache.get(clef)
   if (!pending) {
-    pending = charge(url).then((img) => {
+    pending = loadImage(url).then((img) => {
       const canvas = document.createElement('canvas')
       canvas.width = img.naturalWidth
       canvas.height = img.naturalHeight

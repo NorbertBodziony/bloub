@@ -36,6 +36,7 @@ export interface PadPiece {
 
 /** un troncon de partie droite, en petits cotes : la moitie de celle de l'image (`barre` de `matiere.py`) */
 export const BARRE = 0.5
+const MAX_STITCH_ASPECT = 1.32
 
 /**
  * Au-dela de ce nombre de troncons de chaque cote, ils s'etirent plutot que de se multiplier
@@ -46,6 +47,12 @@ export const BARRES = 3
 
 /** Les morceaux du patin `pad` pose sur une gelule de `w` x `h` px. */
 export function padPieces(pad: PlushPad, w: number, h: number): PadPiece[] {
+  if (pad.layout === 'stitch') {
+    const correction = w > 0 ? Math.sqrt(Math.max(1, h / (w * MAX_STITCH_ASPECT))) : 1
+    const width = pad.kw * w * correction
+    const height = pad.kh * h / correction
+    return [{ src: 'x', x: -width / 2, y: -height / 2, w: width, h: height, viewBox: '0 0 1 1' }]
+  }
   const court = Math.min(w, h)
   const surX = w >= h
   const e = (Math.max(w, h) - court) / 2
