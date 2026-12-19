@@ -31,7 +31,7 @@ The optional `/openbot` entry keeps the OpenBot face out of the character and ex
 lists. The flat face follows the logo. The plush face uses the square body and
 `OPENBOT_FELT_EXPRESSION`. The charcoal eyes keep the same colour when the body changes.
 
-Each eye has a different stitch pattern. The two WebP files in `src/openbot/` follow
+Each eye has a different stitch pattern. The two WebP files in `src/plush/assets/` follow
 the left and right paths of `OPENBOT_MARK`. Each texture has
 a transparent margin, wool fibres and a soft shadow. At 3 pixels per logo unit,
 each image is 384 pixels square. The stitches cover about 75.6 × 80.8 logo units.

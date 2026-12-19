@@ -39,8 +39,8 @@ async function stitch(url: string): Promise<Stitch> {
 
 export function openBotMaterial(color: string) {
   stitches ??= Promise.all([
-    stitch(new URL('../openbot/openbot-charcoal-left.webp?no-inline', import.meta.url).href),
-    stitch(new URL('../openbot/openbot-charcoal-right.webp?no-inline', import.meta.url).href)
+    stitch(new URL('./assets/openbot-charcoal-left.webp?no-inline', import.meta.url).href),
+    stitch(new URL('./assets/openbot-charcoal-right.webp?no-inline', import.meta.url).href)
   ]).catch((error) => {
     stitches = undefined
     throw error
