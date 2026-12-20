@@ -1,5 +1,8 @@
 # The plush bot
 
+The plush code and images use the PolyForm Noncommercial License 1.0.0, not MIT.
+See [LICENSE-PLUSH.md](../LICENSE-PLUSH.md) and [LICENSE](../LICENSE).
+
 `@norbert_bodziony/bloub/plush` draws the bot as a felt plush: a photographic body and
 two felt eye pads, driven by the same engine as the flat bot. It is a separate entry so
 that neither its code nor its images reach those who only use `BloubBot`.
