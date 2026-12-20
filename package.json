@@ -4,7 +4,7 @@
   "version": "0.8.0",
   "type": "module",
   "description": "SVG recreation of the x.ai bot avatar. One shape morphing through 14 states, measured off the reference video frame by frame.",
-  "license": "MIT",
+  "license": "MIT AND PolyForm-Noncommercial-1.0.0",
   "author": "Jérémy Perret",
   "repository": {
     "type": "git",
@@ -24,6 +24,7 @@
   ],
   "packageManager": "bun@1.4.0",
   "files": [
+    "LICENSE-PLUSH.md",
     "dist/package/index.js",
     "dist/package/server.js",
     "dist/package/plush.js",

@@ -138,6 +138,9 @@ which jumps between two poses.
 
 ### The OpenBot avatar
 
+The OpenBot entries use the PolyForm Noncommercial License 1.0.0, not MIT. See
+[License](#license).
+
 Each preset sets the shape, colour, expression and drawing layer for `BloubBot`.
 You can set the state or size after the preset.
 
@@ -196,6 +199,9 @@ Native renderers can import `plushExpression`, `bodyTintRamp`, `tintRamp` and
 `BODY_EDGE_ALPHA` from `@norbert_bodziony/bloub/plush/appearance`. This entry has
 no component, browser API or image dependency.
 
+The plush entries use the PolyForm Noncommercial License 1.0.0, not MIT. See
+[License](#license).
+
 ## Changes
 
 [CHANGELOG.md](CHANGELOG.md), one entry per release — which is how you tell whether the
@@ -203,9 +209,17 @@ copy you have carries a given fix.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Bloub has two licenses. [LICENSE](LICENSE) lists the files of each part.
+
+- The plush and OpenBot parts use the [PolyForm Noncommercial License 1.0.0](LICENSE-PLUSH.md):
+  the `/plush`, `/plush/appearance`, `/openbot` and `/openbot/appearance` entries,
+  their images, the felt workshop and the plush tools. You may not use them, or
+  copies or changed versions of them, for a commercial purpose. For a commercial
+  license, contact licenses@openbot.run. The plush characters, their textures and
+  the OpenBot face are copyright 2026 Synthetify Labs.
+- All other code uses the [MIT License](LICENSE).
 
 Not affiliated with, endorsed by or connected to x.ai. It recreates the visual
 behaviour of their bot avatar as an exercise; "Grok" and "x.ai" belong to their
-owners. The MIT licence covers the code in this repository, not the design it
+owners. The licences cover the code in this repository, not the design it
 imitates.
