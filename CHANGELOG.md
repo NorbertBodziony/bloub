@@ -5,6 +5,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-20
+
 ### Changed
 
 - The plush and OpenBot parts use the PolyForm Noncommercial License 1.0.0 (`LICENSE-PLUSH.md`)
