@@ -33,6 +33,7 @@ try {
 
   for (const required of [
     'LICENSE',
+    'LICENSE-PLUSH.md',
     'README.md',
     'package.json',
     'dist/package/index.js',

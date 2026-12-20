@@ -156,6 +156,9 @@ turns like a coin and swaps edge-on; `transition` picks another way: `pop`, `war
 24–40 px), and `paused` works as on `BloubBot`. The images are separate files that
 your bundler emits; only the ones a bot shows are fetched. [docs/plush.md](docs/plush.md) has the details.
 
+The plush entries use the PolyForm Noncommercial License 1.0.0, not MIT. See
+[License](#license).
+
 ## Changes
 
 [CHANGELOG.md](CHANGELOG.md), one entry per release — which is how you tell whether the
@@ -163,9 +166,16 @@ copy you have carries a given fix.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Bloub has two licenses. [LICENSE](LICENSE) lists the files of each part.
+
+- The plush parts use the [PolyForm Noncommercial License 1.0.0](LICENSE-PLUSH.md):
+  the `/plush` entry, its images, the felt workshop and the plush tools. You may
+  not use them, or copies or changed versions of them, for a commercial purpose.
+  For a commercial license, contact licenses@openbot.run. The plush characters and
+  their textures are copyright 2026 Synthetify Labs.
+- All other code uses the [MIT License](LICENSE).
 
 Not affiliated with, endorsed by or connected to x.ai. It recreates the visual
 behaviour of their bot avatar as an exercise; "Grok" and "x.ai" belong to their
-owners. The MIT licence covers the code in this repository, not the design it
+owners. The licences cover the code in this repository, not the design it
 imitates.

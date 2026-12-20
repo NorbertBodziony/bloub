@@ -1,3 +1,20 @@
+Bloub has two licenses.
+
+The PolyForm Noncommercial License 1.0.0 in LICENSE-PLUSH.md applies to the
+plush parts:
+
+- src/plush/, src/felt/, tools/peluche/, felt.html and docs/plush.md
+- the code from these files in the built package, with the entry
+  @norbert_bodziony/bloub/plush
+- the images in dist/package/assets/
+
+Copyright 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością.
+For a commercial license, contact licenses@openbot.run.
+
+The MIT License below applies to all other files.
+
+---
+
 MIT License
 
 Copyright (c) 2026 Jérémy Perret
