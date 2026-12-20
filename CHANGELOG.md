@@ -5,6 +5,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-20
+
 ### Changed
 
 - A shorter README with pictures of the flat, plush and OpenBot avatars. The canvas and
