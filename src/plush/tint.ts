@@ -56,58 +56,13 @@ export function tintRamp(hex: string, { gamma, sheen } = TINT): Uint8ClampedArra
   return out
 }
 
-const cache = new Map<string, Promise<string>>()
+const BODY_GAMMA = 1.18
+export const BODY_EDGE_ALPHA = 22
 
-/** Le blob en URL `data:`, sans passer par une URL d'objet. */
-function enData(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const lecteur = new FileReader()
-    lecteur.onload = () =>
-      typeof lecteur.result === 'string' ? resolve(lecteur.result) : reject(new Error('plush: teinture illisible'))
-    lecteur.onerror = () => reject(lecteur.error ?? new Error('plush: teinture illisible'))
-    lecteur.readAsDataURL(blob)
-  })
-}
-
-function charge(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`plush: image introuvable ${url}`))
-    img.src = url
-  })
-}
-
-/** L'URL `data:` du corps `url` teint en `hex`, calculee une fois. Navigateur seulement. */
-export function tinted(url: string, hex: string): Promise<string> {
-  const clef = `${hex.toLowerCase()} ${url}`
-  let pending = cache.get(clef)
-  if (!pending) {
-    pending = charge(url).then((img) => {
-      const canvas = document.createElement('canvas')
-      canvas.width = img.naturalWidth
-      canvas.height = img.naturalHeight
-      const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-      ctx.drawImage(img, 0, 0)
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-      const ramp = tintRamp(hex)
-      const px = data.data
-      // le corps gris a R = G = B : le canal rouge suffit comme index
-      for (let i = 0; i < px.length; i += 4) {
-        const g = px[i]! * 3
-        px[i] = ramp[g]!
-        px[i + 1] = ramp[g + 1]!
-        px[i + 2] = ramp[g + 2]!
-      }
-      ctx.putImageData(data, 0, 0)
-      return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92)).then((blob) =>
-        blob ? enData(blob) : canvas.toDataURL()
-      )
-    })
-    // un echec ne reste pas en cache : le prochain essai recharge
-    pending.catch(() => cache.delete(clef))
-    cache.set(clef, pending)
+export function bodyTintRamp(hex: string): Uint8ClampedArray {
+  const ramp = tintRamp(hex)
+  for (let i = 0; i < ramp.length; i++) {
+    ramp[i] = Math.round(255 * (ramp[i]! / 255) ** BODY_GAMMA)
   }
-  return pending
+  return ramp
 }

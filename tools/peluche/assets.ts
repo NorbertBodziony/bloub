@@ -17,7 +17,7 @@ import { join } from 'node:path'
 
 const racine = join(import.meta.dir, '../../src/plush')
 const fichiers = readdirSync(join(racine, 'assets'))
-  .filter((f) => f.endsWith('.webp'))
+  .filter((f) => f.endsWith('.webp') && !f.startsWith('openbot-'))
   .sort()
 
 const lignes = fichiers.map((f) => `  '${f}': new URL(/* @vite-ignore */ './assets/${f}', import.meta.url).href`)

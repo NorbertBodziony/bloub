@@ -1,6 +1,7 @@
 import {
   BloubBot,
   BotEngine,
+  EXPRESSION_BY_ID,
   SEQUENCE,
   STATES,
   STATE_BY_ID,
@@ -14,8 +15,14 @@ import {
   PLUSH_STATES,
   PLUSH_TRANSITIONS,
   PlushBot,
+  plushExpression,
   tintRamp
 } from '@norbert_bodziony/bloub/plush'
+import {
+  BODY_EDGE_ALPHA,
+  bodyTintRamp,
+  plushExpression as nativeExpression
+} from '@norbert_bodziony/bloub/plush/appearance'
 
 function invariant(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message)
@@ -45,5 +52,19 @@ invariant(PLUSH_STATES.join() === 'idle,wink,wide,thinking,notify,asleep,failed'
 invariant(DEFAULT_TRANSITION === 'flip', `Expected the flip by default, got ${DEFAULT_TRANSITION}`)
 invariant(PLUSH_TRANSITIONS.join() === 'flip,pop,warp,dissolve,cut', 'Plush transitions changed')
 invariant(tintRamp('#3b93f0').length === 768, 'tintRamp is not a 256-colour ramp')
+
+const base = tintRamp('#3b93f0')
+const body = bodyTintRamp('#3b93f0')
+invariant(body.length === base.length && body.some((value, i) => value < base[i]!), 'No body contrast')
+invariant(body.every((value, i) => value <= base[i]!), 'A body colour got lighter')
+invariant(BODY_EDGE_ALPHA > 0 && BODY_EDGE_ALPHA < 255, 'Expected a byte threshold for the fur edge')
+const narrow = EXPRESSION_BY_ID.get('attentif')!
+const small = plushExpression('attentif', 32)
+invariant(small === nativeExpression('attentif', 32), 'The native and browser faces must match')
+invariant(small.eyes[0].w > narrow.eyes[0].w, 'Small plush eyes did not widen')
+invariant(small === plushExpression('attentif', 24), 'The same size range must keep the same face')
+invariant(plushExpression('attentif', 96) === narrow, 'Large eyes changed')
+invariant(plushExpression('surpris', 20) === EXPRESSION_BY_ID.get('surpris'), 'Wide eyes changed')
+invariant(plushExpression().gaze.pitch < EXPRESSION_BY_ID.get('neutre')!.gaze.pitch, 'The plush gaze is too high')
 
 console.log(`bloub package runtime: ${cycle.length} states, ${seconds.toFixed(1)} seconds`)

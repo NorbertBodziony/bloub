@@ -28,6 +28,37 @@ import { PlushBot } from '@norbert_bodziony/bloub/plush'
 How those images were made, and how to make a new one, is in
 [tools/peluche/README.md](../tools/peluche/README.md).
 
+## OpenBot
+
+The optional `/openbot` entry keeps the OpenBot face out of the character and expression
+lists. The flat face follows the logo. The plush face uses the square body and
+`OPENBOT_FELT_EXPRESSION`. The charcoal eyes keep the same colour when the body changes.
+
+Each eye has a different stitch pattern. The two WebP files in `src/plush/assets/` follow
+the left and right paths of `OPENBOT_MARK`. Each texture has
+a transparent margin, wool fibres and a soft shadow. At 3 pixels per logo unit,
+each image is 384 pixels square. The stitches cover about 75.6 × 80.8 logo units.
+
+Use the `stitch` layout for a stitched pad. The diagonal threads cross the centre of
+the eye. A cut at the centre would break the threads as the eye moves. For tall expressions, the
+pad keeps its area with a maximum height of 1.32 times its width before projection.
+This keeps the stitches round when the eyes open wide. The eyelid closes over the
+whole pad. The other characters keep their capsule layout.
+
+The canvas portrait samples the idle pose once. It uses the same
+eye matrices and pad dimensions as the SVG. The body and the two eyes stay separate
+so that a renderer can move or sample each one independently.
+
+For a canvas, use `await openBotFelt()` in the browser. You can pass a hex colour for the
+body. The eyes stay dark. Draw `body` first, then each piece in `eyes`. Use
+`ctx.drawImage(piece.image, piece.x, piece.y, piece.size, piece.size)` in the 240 × 240
+coordinate system. The first call prepares both eyes at the idle pose. Later calls reuse them.
+
+For a custom renderer, import `OPENBOT_MARK`, `OPENBOT_EXPRESSION` and
+`OPENBOT_FELT_EXPRESSION` from `@norbert_bodziony/bloub/openbot/appearance`. This entry has
+no UI or browser dependencies. The mark contains the colours and the eye polylines in a
+240 × 240 view box.
+
 ## The body does not move
 
 The body is a still image: it does not breathe, squash, or morph (except while it changes,
@@ -226,10 +257,32 @@ eye shortened by what that squash takes off its image on screen, rebuilt from pi
 expression's, never a squashed photo. A blink on `somnolent` closes the lids from that eye
 down.
 
-## Small avatars: `eyeScale` and `paused`
+## Small avatars
 
-At 24 to 40 px the fitted eyes read too small. `eyeScale` (CHOSEN, 1 by default) grows
-the face for that, and only in the layer: the engine is not touched. Three ways were tried:
+For a tinted shape, set `size` to the display width in CSS pixels. The neutral face looks
+more directly at the viewer. If both eyes are narrow, the pads get wider at small sizes.
+The adjustment keeps their centres in place. Wide expressions keep their original size.
+
+| Display width | Added eye width |
+| --- | ---: |
+| Up to 20 px | 34% |
+| Over 20 through 32 px | 22% |
+| Over 32 through 70 px | 15% |
+| Over 70 px or no size | 0% |
+
+The six characters keep their fitted faces. A full `BotExpression` passes through unchanged.
+If CSS sets the display width independently of `size`, use the measured width with
+`plushExpression`. The function returns the same object while the expression and size range
+stay the same. Treat that object as read-only.
+
+```tsx
+import { PlushBot, plushExpression } from '@norbert_bodziony/bloub/plush'
+
+<PlushBot shape="fantome" color="#8b5cf6" expression={plushExpression('neutre', width())} />
+```
+
+Set `eyeScale` to disable automatic widening and scale the whole face in the layer.
+The original design considered three ways to scale the face.
 
 - each eye scaled about its own centre: the outer eye went through the rim of narrow
   shapes (`squircle`, `carre`, `capsule`);
@@ -263,7 +316,19 @@ quantile with the baked body. The median stays the requested colour: an exposure
 fitted a little better, but only because Malu's baked body is darker than its ink, which
 is a property of that one generation (Yoshi's is lighter than its own).
 
-The ramp is applied **once per (image, colour)** on a canvas and kept as a `data:` URL.
+On a tinted body, the renderer raises each normalised colour channel to the power 1.18
+after rounding the ramp to bytes. This gives the fur more contrast. It reduces only the
+faintest edge pixels. An alpha value below 22 out of 255 becomes `max(0, 2 * alpha - 22)`.
+The original `tintRamp` output, the thinking dots and the notification ball stay unchanged.
+
+Native renderers can import the same calculations from
+`@norbert_bodziony/bloub/plush/appearance`. Use `plushExpression(id, width)` for the
+face, `bodyTintRamp(hex)` for the body and `tintRamp(hex)` for the balls. Each ramp
+has 256 RGB triples in grey level order. The input colour is `#rrggbb`.
+`BODY_EDGE_ALPHA` is the threshold in bytes. For a shader with a normalised alpha
+channel, use `clamp(2 * alpha - BODY_EDGE_ALPHA / 255, 0, alpha)` on the body.
+
+The renderer applies the ramp once per image, colour and part. It caches the result as a `data:` URL.
 Nothing runs in the render loop, which already costs a layout and a paint per frame.
 It is a `data:` URL and not an object URL because a Content Security Policy that allows
 `img-src 'self' data:` blocks `blob:`, and the body then stays empty. The encoding still

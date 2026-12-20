@@ -1,7 +1,7 @@
 {
   "name": "@norbert_bodziony/bloub",
   "private": false,
-  "version": "0.7.0",
+  "version": "0.8.2",
   "type": "module",
   "description": "SVG recreation of the x.ai bot avatar. One shape morphing through 14 states, measured off the reference video frame by frame.",
   "license": "MIT AND PolyForm-Noncommercial-1.0.0",
@@ -29,6 +29,12 @@
     "dist/package/server.js",
     "dist/package/plush.js",
     "dist/package/plush-server.js",
+    "dist/package/appearance.js",
+    "dist/package/appearance-server.js",
+    "dist/package/openbot.js",
+    "dist/package/openbot-server.js",
+    "dist/package/openbot-appearance.js",
+    "dist/package/openbot-appearance-server.js",
     "dist/package/chunks",
     "dist/package/assets",
     "dist/package/types"
@@ -41,11 +47,29 @@
       "import": "./dist/package/server.js",
       "default": "./dist/package/server.js"
     },
+    "./openbot": {
+      "types": "./dist/package/types/plush/openbot.d.ts",
+      "browser": "./dist/package/openbot.js",
+      "import": "./dist/package/openbot-server.js",
+      "default": "./dist/package/openbot-server.js"
+    },
+    "./openbot/appearance": {
+      "types": "./dist/package/types/openbot/appearance.d.ts",
+      "browser": "./dist/package/openbot-appearance.js",
+      "import": "./dist/package/openbot-appearance-server.js",
+      "default": "./dist/package/openbot-appearance-server.js"
+    },
     "./plush": {
       "types": "./dist/package/types/plush/index.d.ts",
       "browser": "./dist/package/plush.js",
       "import": "./dist/package/plush-server.js",
       "default": "./dist/package/plush-server.js"
+    },
+    "./plush/appearance": {
+      "types": "./dist/package/types/plush/appearance.d.ts",
+      "browser": "./dist/package/appearance.js",
+      "import": "./dist/package/appearance-server.js",
+      "default": "./dist/package/appearance-server.js"
     }
   },
   "sideEffects": false,

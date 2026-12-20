@@ -27,7 +27,16 @@ export const imagesPeluche = (copie: boolean): Plugin => ({
   }
 })
 
+export const packageEntries = {
+  index: 'src/index.ts',
+  plush: 'src/plush/index.ts',
+  openbot: 'src/plush/openbot.tsx',
+  'openbot-appearance': 'src/openbot/appearance.ts',
+  appearance: 'src/plush/appearance.ts'
+}
+
 export default defineConfig({
+  base: './',
   publicDir: false,
   plugins: [solid(), imagesPeluche(true)],
   resolve: {
@@ -36,19 +45,14 @@ export default defineConfig({
   build: {
     outDir: 'dist/package',
     minify: 'oxc',
-    /*
-     * Deux entrees : `index` (le bot plat) et `plush` (la peluche). Ce qu'elles partagent,
-     * le composant et le moteur, va dans un morceau commun : `index.js` n'importe jamais
-     * le code de la peluche, et un projet qui utilise les deux n'a qu'un moteur.
-     */
     lib: {
-      entry: { index: 'src/index.ts', plush: 'src/plush/index.ts' },
+      entry: packageEntries,
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`
     },
     rollupOptions: {
       external: [/^@solidjs\/web(?:\/|$)/, /^solid-js(?:\/|$)/],
-      output: { chunkFileNames: 'chunks/[name]-[hash].js' }
+      output: { chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'assets/[name][extname]' }
     }
   }
 })

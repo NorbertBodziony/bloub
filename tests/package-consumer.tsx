@@ -1,4 +1,6 @@
 import { createSignal } from 'solid-js'
+import { OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR } from '@norbert_bodziony/bloub/openbot'
+import { OPENBOT_MARK, OPENBOT_FELT_EXPRESSION } from '@norbert_bodziony/bloub/openbot/appearance'
 import {
   BloubBot,
   BotEngine,
@@ -26,11 +28,21 @@ export const controller = () => bot
 
 // la peluche, par son sous-chemin : props typees, catalogues exportes
 import { PLUSH_CHARACTERS, PLUSH_SHAPES, PlushBot, type PlushState } from '@norbert_bodziony/bloub/plush'
+import { bodyTintRamp, plushExpression } from '@norbert_bodziony/bloub/plush/appearance'
 
+export const fur = bodyTintRamp('#3b93f0')
 const plushState: PlushState = 'thinking'
 export const plushConsumer = (
   <>
     <PlushBot character={PLUSH_CHARACTERS[0]!.id} state={plushState} expression="heureux" size={96} />
     <PlushBot shape={PLUSH_SHAPES[0]!} color="#3b93f0" state="wink" transition="pop" />
+    <PlushBot shape="fantome" expression={plushExpression('neutre', 46)} frozenAt={0} />
+  </>
+)
+
+export const openBotConsumer = (
+  <>
+    <BloubBot {...OPENBOT_AVATAR} size={OPENBOT_MARK.size} state="idle" />
+    <BloubBot {...OPENBOT_PLUSH_AVATAR} expression={OPENBOT_FELT_EXPRESSION} state="wink" frozenAt={0.8} />
   </>
 )

@@ -5,11 +5,50 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-20
+
 ### Changed
 
-- The plush parts use the PolyForm Noncommercial License 1.0.0 (`LICENSE-PLUSH.md`)
+- A shorter README with pictures of the flat, plush and OpenBot avatars. The canvas and
+  native renderer notes for OpenBot moved to `docs/plush.md`.
+
+## [0.8.1] — 2026-12-20
+
+### Changed
+
+- The plush and OpenBot parts use the PolyForm Noncommercial License 1.0.0 (`LICENSE-PLUSH.md`)
   from this release. A commercial use needs a license from Synthetify Labs.
   The other code stays under the MIT License. `LICENSE` lists the files of each part.
+
+## [0.8.0] — 2026-12-19
+
+### Added
+
+- The `/openbot` entry has flat and plush OpenBot faces for `BloubBot`.
+  The plush face has charcoal stitches and uses the same eyelids as the other characters.
+  The `/openbot/appearance` entry has the colours, eye paths and expression for other renderers.
+
+## [0.7.1] — 2026-12-17
+
+### Fixed
+
+- Tinted plush bodies have clearer fur and less haze at the edges on light backgrounds.
+  The thinking dots, notification ball and six preset characters keep their colours.
+- Small tinted shapes have wider eyes when the expression has narrow eyes. The neutral
+  face looks closer to the centre. Set `eyeScale` to control the face size manually.
+- Frozen avatars show the current shape, eye size and gaze even on the first frame.
+  A change to `fps` uses the new frame limit without an untracked read in Solid.
+
+### Added
+
+- `plushExpression(id, size)` in `@norbert_bodziony/bloub/plush` selects the same face
+  for avatars whose display width comes from CSS.
+- Native renderers can use `@norbert_bodziony/bloub/plush/appearance` for the same
+  eyes, colour ramps and edge threshold without loading a browser component.
+
+### Changed
+
+- Bloub calculates each eye offset on first use and keeps it for later frames.
 
 ## [0.7.0] — 2026-11-21
 

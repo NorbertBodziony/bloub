@@ -378,19 +378,20 @@ export default function BloubBot(rawProps: BloubBotProps) {
   }
 
   watch(
-      () => props.gaze,
-      (run) => {
-        if (run) {
-          gazeSince = clock
-          scripted = true
-          engine.setLook(run(0), clock - SCRIPT_MORPH, SCRIPT_MORPH)
-          hold(SCRIPT_MORPH)
-        } else if (scripted) {
-          engine.setLook(null, clock)
-          hold(BotEngine.LOOK_MORPH)
-          scripted = false
-        }
+    () => props.gaze,
+    (run) => {
+      if (!run && !scripted) return
+      scripted = Boolean(run)
+      if (run) gazeSince = clock
+      const morph = run ? SCRIPT_MORPH : BotEngine.LOOK_MORPH
+      if (props.frozenAt !== undefined) {
+        engine.setLook(run?.(0) ?? null, -morph, morph)
+        redrawFrozen()
+        return
       }
+      engine.setLook(run?.(0) ?? null, run ? clock - morph : clock, morph)
+      hold(morph)
+    }
   )
 
   watch(block, (index) => {
@@ -432,14 +433,16 @@ export default function BloubBot(rawProps: BloubBotProps) {
       { defer: true }
   )
 
+  const shapeMorphStart = () => props.frozenAt === undefined ? clock : -BotEngine.SHAPE_MORPH
+
   watch(shapeRadii, (radii) => {
-    engine.setShape(radii, clock)
+    engine.setShape(radii, shapeMorphStart())
     hold(0)
     redrawFrozen()
   }, { defer: true })
 
   watch(expression, (value) => {
-    engine.setExpression(value, clock)
+    engine.setExpression(value, shapeMorphStart())
     hold(0)
     redrawFrozen()
   }, { defer: true })
@@ -469,10 +472,10 @@ export default function BloubBot(rawProps: BloubBotProps) {
    * `dt` nul, ce qui interdit le saut qu'un `ms` vieux de plusieurs secondes
    * provoquerait.
    */
-  function run() {
+  function run(fps: number) {
     if (desabonner || typeof requestAnimationFrame === 'undefined') return
     last = 0
-    desabonner = abonnerCadence(props.fps, tick)
+    desabonner = abonnerCadence(fps, tick)
   }
 
   function halt() {
@@ -498,7 +501,7 @@ export default function BloubBot(rawProps: BloubBotProps) {
       (props.fps ?? 0),
     (bride) => {
       halt()
-      if (bride !== false) run()
+      if (bride !== false) run(bride)
     }
   )
 

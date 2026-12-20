@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import solid from '@solidjs/vite-plugin'
 import { defineConfig } from 'vite'
-import { imagesPeluche } from './vite.lib.config.ts'
+import { imagesPeluche, packageEntries } from './vite.lib.config.ts'
 
 export default defineConfig({
   publicDir: false,
@@ -15,7 +15,7 @@ export default defineConfig({
     minify: 'oxc',
     ssr: true,
     rollupOptions: {
-      input: { index: 'src/index.ts', plush: 'src/plush/index.ts' },
+      input: packageEntries,
       external: [/^@solidjs\/web(?:\/|$)/, /^solid-js(?:\/|$)/],
       output: {
         entryFileNames: (chunk) => (chunk.name === 'index' ? 'server.js' : `${chunk.name}-server.js`),

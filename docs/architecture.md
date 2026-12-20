@@ -156,9 +156,10 @@ has no room up there — the gesture you would make by hand.
 
 ### The offset is a table, not a solver
 
-This is the whole fix, far more than the geometry it contains. `src/bot/eyefit.ts` solves
-the problem **once, at import**, and yields one entry per (shape, base-body state,
-expression).
+`src/bot/eyefit.ts` builds a table when the module loads. It creates one entry for each
+combination of shape, base-body state and supported expression. The first read calculates
+the offset from that entry's fixed pose. Later reads use the stored value. A client that
+only needs the catalogue can skip all geometry calculations.
 
 Seven versions solved it inside the render loop instead, and every one of them produced a
 visible motion artefact, because everything the solver reads moves at sixty frames per
@@ -181,14 +182,9 @@ The same approach has a name in character rigging: **pose space deformation** (L
 Cordner & Fong, SIGGRAPH 2000) — a corrective authored per pose, resolved at setup and
 merely looked up at runtime.
 
-A pleasant corollary: the solver no longer has any continuity requirement, since it doesn't
-run during the animation. It can therefore iterate to convergence and take the worst case
-over everything that varies — the gaze drift included, whose analytic bounds it covers.
-A per-frame version could afford neither.
-
-The table is a module constant built from pure data, the same nature as the pre-drawn blink
-schedule in `face.ts`: deterministic and stateless, so `engine.sample(t)` stays a pure
-function of time.
+The solver can use the full range of gaze drift for each entry. It never uses the current
+pointer position or the intermediate pose. The result is independent of the order in which
+the engine reads the entries. Replaying a frame with `engine.sample(t)` gives the same pose.
 
 ### What not to try again
 

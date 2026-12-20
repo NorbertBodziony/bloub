@@ -8,9 +8,6 @@
  * masque l'ouvre vers l'exterieur. La gelule apparaissait comme une encoche dans le
  * corps sur `capsule`, `triangle`, `nuage` et `goutte`.
  *
- * Ce module resout le probleme UNE FOIS, au chargement, et rend une table de decalages.
- * Ce choix est l'essentiel du correctif, bien plus que la geometrie qui suit :
- *
  * Resolue dans la boucle de rendu, la correction reagit a tout ce qui bouge a soixante
  * images par seconde — la derive du regard, le pointeur, l'expression en cours de
  * morph, le bord le plus proche qui change, l'oeil le plus contraint qui change. Sept
@@ -411,19 +408,20 @@ const clef = (state: StateId, expr: string | null) => `${state}|${expr ?? ''}`
  * stabilite. Un profil inconnu, ou `null`, ne corrige rien — l'API accepte n'importe quel
  * tableau et le moteur n'a pas a dependre de la prudence de ses appelants.
  */
-function batir(): Map<number[], Map<string, { x: number; y: number }>> {
+function batir() {
   return new Map(
-  SHAPES.map((forme) => {
-    const par = new Map<string, { x: number; y: number }>()
-    for (const def of STATES) {
-      if (!def.baseBody) continue
-      const expressions = def.baseFace ? [null, ...EXPRESSIONS] : [null]
-      for (const expr of expressions) {
-        par.set(clef(def.id, expr?.id ?? null), decalagePour(def, forme.radii, expr))
+    SHAPES.map((forme) => {
+      const par = new Map<string, () => { x: number; y: number }>()
+      for (const def of STATES) {
+        if (!def.baseBody) continue
+        const expressions = def.baseFace ? [null, ...EXPRESSIONS] : [null]
+        for (const expr of expressions) {
+          let offset: ReturnType<typeof decalagePour> | undefined
+          par.set(clef(def.id, expr?.id ?? null), () => (offset ??= decalagePour(def, forme.radii, expr)))
+        }
       }
-    }
-    return [forme.radii, par]
-  })
+      return [forme.radii, par] as const
+    })
   )
 }
 
@@ -446,8 +444,8 @@ export function decalageDesYeux(
   if (!radii) return NUL
   const par = DECALAGES.get(radii)
   if (!par) return NUL
-  // un etat sans visage de repos n'a qu'une entree, quelle que soit l'expression
-  return par.get(clef(state, expr)) ?? par.get(clef(state, null)) ?? NUL
+  const resolve = par.get(clef(state, expr)) ?? par.get(clef(state, null))
+  return resolve?.() ?? NUL
 }
 
 /** Pour les tests : de quoi verifier la table sans refaire la geometrie. */
