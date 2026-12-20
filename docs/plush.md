@@ -49,6 +49,16 @@ The canvas portrait samples the idle pose once. It uses the same
 eye matrices and pad dimensions as the SVG. The body and the two eyes stay separate
 so that a renderer can move or sample each one independently.
 
+For a canvas, use `await openBotFelt()` in the browser. You can pass a hex colour for the
+body. The eyes stay dark. Draw `body` first, then each piece in `eyes`. Use
+`ctx.drawImage(piece.image, piece.x, piece.y, piece.size, piece.size)` in the 240 × 240
+coordinate system. The first call prepares both eyes at the idle pose. Later calls reuse them.
+
+For a custom renderer, import `OPENBOT_MARK`, `OPENBOT_EXPRESSION` and
+`OPENBOT_FELT_EXPRESSION` from `@norbert_bodziony/bloub/openbot/appearance`. This entry has
+no UI or browser dependencies. The mark contains the colours and the eye polylines in a
+240 × 240 view box.
+
 ## The body does not move
 
 The body is a still image: it does not breathe, squash, or morph (except while it changes,

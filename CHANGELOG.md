@@ -5,6 +5,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- A shorter README with pictures of the flat, plush and OpenBot avatars. The canvas and
+  native renderer notes for OpenBot moved to `docs/plush.md`.
+
 ## [0.8.1] — 2026-12-20
 
 ### Changed
