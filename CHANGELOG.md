@@ -5,6 +5,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The plush parts use the PolyForm Noncommercial License 1.0.0 (`LICENSE-PLUSH.md`)
+  from this release. A commercial use needs a license from Synthetify Labs.
+  The other code stays under the MIT License. `LICENSE` lists the files of each part.
+
 ## [0.7.0] — 2026-11-21
 
 ### Added
