@@ -82,6 +82,25 @@ can't do. So the plush keeps the engine on `idle`, aims the gaze at the dots thr
 gaze script, and draws the dots itself, pulsed by the state's own function
 (`dotPulse`, 1.5 s, 0.3 s emergence).
 
+In the `<svg>`, the dots move only on the bot's frames: at `fps={12}` the pulse has steps. With
+`dotsHost`, `dots.ts` puts three `<img>` in that element and gives them to the Web Animations
+API, so they move at the display's rate and the plush is not redrawn for them. The host must be
+positioned, have the box of the `<svg>` and sit over it: positions are percentages of its width,
+from its centre, so a host 4 px taller than the `<svg>` puts the dots 2 px too low. Places,
+radii, period, entry and exit are those of `thinkingDots`. One thing is CHOSEN: `dotPulse` falls
+from full to rest in one frame, which reads as a jump at 60 Hz or more, so the fall takes 0.18
+s. The animations pause and resume with the render loop (`running` of the `layer` context). A
+frozen bot has no loop and keeps its dots in the `<svg>`.
+
+```tsx
+const [host, setHost] = createSignal<HTMLElement>()
+
+<span style={{ display: 'grid' }}>
+  <PlushBot character="nexo" state="thinking" fps={12} dotsHost={host()} style="grid-area: 1 / 1" />
+  <span ref={setHost} style={{ 'grid-area': '1 / 1', position: 'relative' }} />
+</span>
+```
+
 `asleep` and `failed` are not in the video: they are CHOSEN, for the hosts' moods, and
 both keep the engine on `idle`. `asleep` is not the engine's `sleep` (a bouncing dot); it
 arrives over `sleep`'s `morph`, imposes a face whose eyes are two dashes, sets

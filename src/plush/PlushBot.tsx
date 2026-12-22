@@ -86,6 +86,12 @@ export interface PlushBotProps {
   follow?: boolean
   initialPhase?: number
   /**
+   * Un element positionne, de la meme boite que le `<svg>` et au-dessus de lui. Les trois
+   * points de `thinking` y sont des images HTML, animees par le navigateur a la cadence de
+   * l'ecran, au lieu de suivre `fps` dans le `<svg>`. Un bot fige (`frozenAt`) l'ignore.
+   */
+  dotsHost?: HTMLElement | undefined
+  /**
    * Ou trouver les images si le bundler ne les a pas emises avec le paquet (un CDN, un
    * dossier `public/`). Un prefixe d'URL : `${assetBase}${fichier}`.
    */
@@ -357,6 +363,7 @@ export default function PlushBot(props: PlushBotProps) {
             dot={dot()}
             notif={notif()}
             dots={dots()}
+            dotsHost={props.dotsHost}
             zs={zs()}
           />
         )

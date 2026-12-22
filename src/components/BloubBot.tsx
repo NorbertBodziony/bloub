@@ -62,6 +62,8 @@ export interface BotLayerContext {
   hold: (seconds: number) => void
   ink: Accessor<string>
   uid: string
+  /** la boucle dessine : une animation du navigateur posee par la couche s'arrete avec elle */
+  running: Accessor<boolean>
 }
 
 export interface BloubBotProps {
@@ -492,13 +494,15 @@ export default function BloubBot(rawProps: BloubBotProps) {
    * montage : `apply` doit avoir pose l'etat du bloc courant, sinon la premiere
    * image morphe depuis `idle`.
    */
-  createEffect(
+  const running = createMemo(
     () =>
       mounted() &&
       props.frozenAt === undefined &&
-      (!props.paused || props.follow || stirring()) &&
-      (!props.autoPause || (onscreen() && shown())) &&
-      (props.fps ?? 0),
+      (!props.paused || !!props.follow || stirring()) &&
+      (!props.autoPause || (onscreen() && shown()))
+  )
+  createEffect(
+    () => running() && (props.fps ?? 0),
     (bride) => {
       halt()
       if (bride !== false) run(bride)
@@ -673,7 +677,7 @@ export default function BloubBot(rawProps: BloubBotProps) {
         }
       >
         {/* lu dans du JSX : le rappel de `Show` est hors suivi, l'y lire avertit en strict */}
-        {(layer) => <>{layer()({ frame, time: () => frameAt, clock: () => clock, hold, ink, uid })}</>}
+        {(layer) => <>{layer()({ frame, time: () => frameAt, clock: () => clock, hold, ink, uid, running })}</>}
       </Show>
 
       <g fill="none" stroke-linecap="round">

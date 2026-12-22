@@ -1,16 +1,15 @@
-import { For, Show, createEffect, createMemo } from 'solid-js'
+import { For, Show, createEffect, createMemo, untrack } from 'solid-js'
 import type { BotLayerContext } from '../components/BloubBot.js'
 import { RAYON } from '../bot/repere.js'
 import PlushBody, { type PlushPassage } from './body.js'
 import type { PlushPad } from './catalogue.js'
+import { BOULE, dotNodes, pulseDot, revealDot } from './dots.js'
 import { padExtent, padPieces, type PadPiece } from './slices.js'
 import { dotsVisibility, faceGrowth, lidMask, matrixOf, restCapsule, unsquash, padFadeLevel, sleepZs, thinkingDots, type DotsTrack, type PadFade } from './motion.js'
 import { REPOS_APRES, rendu, type PlushTransition, type Rendu } from './transition.js'
 import { held } from '../solid-compat.js'
 import { memeContenu } from '../egal.js'
 
-/** la boule occupe 80 % de son image (`forme.py --boule`) */
-const BOULE = 0.8
 /** epaisseur du trait d'un « z », en fraction de son cote */
 const Z_TRAIT = 0.24
 const r1 = (v: number) => Math.round(v * 10) / 10
@@ -41,6 +40,8 @@ export interface PlushLayerProps {
   dot: string | null
   notif: string | null
   dots: DotsTrack
+  /** ou dessiner les points en HTML (cf. `dotsHost` de `PlushBot`) */
+  dotsHost?: HTMLElement | undefined
   /** les « z » de `asleep` */
   zs: DotsTrack
 }
@@ -81,11 +82,64 @@ export default function PlushLayer(props: PlushLayerProps) {
     return sx === 1 && sy === 1 ? undefined : `scale(${sx},${sy})`
   }
 
+  /*
+   * Les points confies au navigateur (`dots.ts`). Montes tant qu'ils se voient, sortie comprise.
+   * Un bot fige n'a pas d'animation : ses points restent dans le `<svg>`.
+   */
+  const dotsHost = () => (props.frozen ? undefined : props.dotsHost)
+  const dotsVus = createMemo(() => {
+    frame()
+    return dotsVisibility(props.dots, props.context.time()) >= 1e-3
+  })
+  const surcouche = createMemo(() => {
+    const host = dotsHost()
+    return host && props.dot && dotsVus() ? { host, dots: dotNodes() } : null
+  })
+  createEffect(surcouche, (s) => {
+    if (!s) return
+    s.host.append(...s.dots.map((d) => d.wrapper))
+    return () => {
+      for (const d of s.dots) d.wrapper.remove()
+    }
+  })
+  createEffect(
+    () => [surcouche(), props.dot] as const,
+    ([s, href]) => {
+      if (s && href) for (const d of s.dots) d.image.src = href
+    }
+  )
+  const mouvement = createMemo(() => {
+    const s = surcouche()
+    const track = props.dots
+    if (!s) return null
+    return untrack(() => {
+      const t = props.context.time()
+      return s.dots.flatMap((d, i) => [revealDot(d.wrapper, track, t), pulseDot(d.image, t - track.phase, i)])
+    })
+  })
+  createEffect(mouvement, (animations) => {
+    if (!animations) return
+    return () => {
+      for (const a of animations) a.cancel()
+    }
+  })
+  // une animation finie reste finie : seules celles en cours s'arretent, seules les arretees repartent
+  createEffect(
+    () => [mouvement(), props.context.running()] as const,
+    ([animations, running]) => {
+      for (const a of animations ?? []) {
+        if (running) {
+          if (a.playState === 'paused') a.play()
+        } else if (a.playState === 'running') a.pause()
+      }
+    }
+  )
+
   // hors de `thinking` et d'`asleep`, des listes vides a chaque image : par contenu, elles ne relancent rien
   const dots = createMemo(
     () => {
       frame()
-      return thinkingDots(props.dots, props.context.time())
+      return dotsHost() ? [] : thinkingDots(props.dots, props.context.time())
     },
     { equals: memeContenu }
   )
