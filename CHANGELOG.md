@@ -5,6 +5,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-22
+
+### Added
+
+- `PlushBot` has a `dotsHost` prop: an element over the `<svg>` in which the three `thinking`
+  dots are HTML images. The browser animates them at the full rate of the display, so a bot with
+  a low `fps` keeps smooth dots. In this mode the dots also shrink back over 0.18 s; in the
+  `<svg>` they drop in one frame. Without `dotsHost`, or with `frozenAt`, nothing changes.
+- The `layer` context of `BloubBot` has `running`, which tells a layer when the render loop stops.
+
 ## [0.8.2] — 2026-12-20
 
 ### Changed
