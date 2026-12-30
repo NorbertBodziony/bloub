@@ -144,6 +144,18 @@ Details and the reasoning behind each are in [docs/](docs/):
   `@vite-ignore`, because lib mode would inline every image (1.7 MB). `vite.lib.config.ts`
   strips the comment from the output and copies the images; dropping either step silently
   breaks consumers. How the images are made: `tools/peluche/README.md`.
+- **The glow characters (`src/glow/`) follow the plush's rules**: a separate entry kept out of
+  `index.js` and `plush.js`, plugged into `BloubBot` through `layer` only, one body image, and a
+  generated `assets.ts` (`bun tools/glow/assets.ts`) with
+  `@vite-ignore`. **The body is still unless `motion` is passed** (`balanceA` in
+  `scene.ts`, amplitudes and periods measured on the reference clip, so don't round them), and the
+  body, accessory and eyes move as ONE block. **An accessory never moves on its own and the halo
+  neither moves nor pulses**: both were asked for.
+  `GlowBadge`'s dots move in fixed poses on a shared time origin, on purpose: smooth motion
+  redrew OpenBot's window at the display rate. Surprises are click-only, opt-in, and their canvas exists only while one runs: a
+  drawing must stay inside `ZONE` (`layer.tsx`) or it shows a flat cut edge, and shapes that fade go
+  through `peint` (`pinceau.ts`), which avoids a doubled edge. `numeros.ts` holds the 18 signature acts. `cadres.ts` is
+  generated too (`tools/glow/images.py`).
 - **Expression and eye-offset changes freeze like poses do.** A `setExpression` mid-morph
   blends from the blended face (and its weighted boundary ids, `exprDepart`), and a
   `setState` mid-fade freezes the eye offset (`decalageFige`) with the pose. Only mid-morph,
@@ -164,6 +176,7 @@ Details and the reasoning behind each are in [docs/](docs/):
 | [docs/export.md](docs/export.md) | The export bar, SVG/PNG/GIF/MP4, why the still export has no GIF |
 | [docs/i18n.md](docs/i18n.md) | The hand-rolled translation layer |
 | [docs/plush.md](docs/plush.md) | The plush entry: states, timings, tint, images |
+| [docs/glow.md](docs/glow.md) | The glow entry: colours, halo, surprises, use in an app |
 
 The README is for people arriving at the repository: what the project is, how to
 run it, the component's API. Don't duplicate it here.
@@ -213,3 +226,5 @@ Assert on the *state* instead (a `MutationObserver` still fires; an
 - `/felt.html` (dev only): the plush gallery, every character and shape. `#parcours`
   plays interrupted fades, `#fige&t=2.5` freezes an instant, `window.__instant(t)` steps it.
   `#transitions` puts the five body transitions side by side; `window.__suivant()` steps them.
+- `/glow.html` (dev only): the glow gallery. `#state=thinking&eyes=dark&clair&fige&t=2` opens one
+  case; `clair` is the light page, `sans` removes the halo.

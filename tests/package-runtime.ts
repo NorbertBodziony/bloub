@@ -23,6 +23,8 @@ import {
   bodyTintRamp,
   plushExpression as nativeExpression
 } from '@norbert_bodziony/bloub/plush/appearance'
+import { GLOW_CHARACTERS, GLOW_STATES, GLOW_TRANSITIONS, GlowBadge, GlowBot } from '@norbert_bodziony/bloub/glow'
+import { GLOW_BADGES, glowBadgeColors, glowColors, glowPieces, glowTable } from '@norbert_bodziony/bloub/glow/appearance'
 
 function invariant(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message)
@@ -66,5 +68,15 @@ invariant(small === plushExpression('attentif', 24), 'The same size range must k
 invariant(plushExpression('attentif', 96) === narrow, 'Large eyes changed')
 invariant(plushExpression('surpris', 20) === EXPRESSION_BY_ID.get('surpris'), 'Wide eyes changed')
 invariant(plushExpression().gaze.pitch < EXPRESSION_BY_ID.get('neutre')!.gaze.pitch, 'The plush gaze is too high')
+
+invariant(typeof GlowBot === 'function', 'GlowBot is not exported')
+invariant(GLOW_CHARACTERS.length === 24, `Expected 24 glow characters, got ${GLOW_CHARACTERS.length}`)
+invariant(GLOW_CHARACTERS.every((c) => c.looks.length === 5), 'Every glow character has five looks')
+invariant(GLOW_STATES.join() === PLUSH_STATES.join(), 'Glow and plush states must match')
+invariant(GLOW_TRANSITIONS.join() === 'flip,pop,cut', 'Glow transitions changed')
+invariant(glowTable(glowColors('dino').ramp).length === 768, 'glowTable is not a 256-colour table')
+invariant(typeof GlowBadge === 'function', 'GlowBadge is not exported')
+invariant(GLOW_BADGES.every((kind) => glowBadgeColors(kind).ramp.length === 17), 'A badge has no colours')
+invariant(glowPieces('octopus').length > 0, 'A glow character has no images')
 
 console.log(`bloub package runtime: ${cycle.length} states, ${seconds.toFixed(1)} seconds`)

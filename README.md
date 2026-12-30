@@ -4,8 +4,9 @@
 [npm](https://www.npmjs.com/package/@norbert_bodziony/bloub) ·
 [![CI](https://github.com/NorbertBodziony/bloub/actions/workflows/ci.yml/badge.svg)](https://github.com/NorbertBodziony/bloub/actions/workflows/ci.yml)
 
-Animated bot avatars for SolidJS. A flat SVG bot that morphs between 14 states, and a
-felt plush bot with six characters and 14 shapes in any colour. No animation library.
+Animated bot avatars for SolidJS. A flat SVG bot that morphs between 14 states, a felt
+plush bot with six characters and 14 shapes in any colour, and 24 glowing characters. No
+animation library.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/avatars-dark.webp">
@@ -68,6 +69,36 @@ The plush entry has its own code and images, so they stay out of the main bundle
 browser loads only the images that a bot shows. [docs/plush.md](docs/plush.md) has the
 details.
 
+## Glow bot
+
+```tsx
+import { GlowBot } from '@norbert_bodziony/bloub/glow'
+
+<GlowBot character="octopus" />
+<GlowBot character="octopus" look="grape" state="thinking" size={46} />
+<GlowBot character="cloud" color="#3b93f0" eyes="dark" surprises />
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/glow-dark.webp">
+  <img src="docs/glow.webp" width="752" alt="The 24 glowing characters, from the OpenBot face to a star, a king with a crown, a ghost, a planet and a pumpkin.">
+</picture>
+
+- `character`: `openbot`, `mushroom`, `cloud`, `octopus`, `dino`, `moon`, `star`, `king`, `flame`,
+  `drop`, `ghost`, `cat`, `bunny`, `frog`, `planet`, `sprout`, `heart`, `crystal`, `flower`,
+  `bolt`, `wizard`, `cactus`, `cowboy` or `pumpkin`.
+- `look`: one of the character's five colour sets. Or `color`: any colour.
+- `eyes`: `auto`, `light` or `dark`.
+- `glow`: the halo, on by default. `false` removes it and a number scales it. `glowFit` keeps it
+  inside the bot's square, for a list or a sidebar.
+- `state`: the same seven states as the plush bot.
+- `surprises`: a click on the body or the accessory plays an easter egg.
+
+`GlowBadge` is a matching status badge to put on an avatar: `<GlowBadge kind="question" />`, or
+`<GlowBadge kind="count">{3}</GlowBadge>`.
+
+This entry also has its own code and images. [docs/glow.md](docs/glow.md) has the details.
+
 ## OpenBot avatar
 
 ```tsx
@@ -81,7 +112,7 @@ import { OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR } from '@norbert_bodziony/bloub/op
 Use `idle`, `wink`, `wide` or `notify` to keep the square face. For a canvas or a
 native renderer, see [OpenBot in docs/plush.md](docs/plush.md#openbot).
 
-The plush and OpenBot entries use the PolyForm Noncommercial License 1.0.0, not MIT.
+The plush, glow and OpenBot entries use the PolyForm Noncommercial License 1.0.0, not MIT.
 See [License](#license).
 
 ## Run the demo app
@@ -101,6 +132,7 @@ GIF or MP4. `#planche` shows the 14 states side by side.
 | | |
 |---|---|
 | [docs/plush.md](docs/plush.md) | The plush bot and the OpenBot face |
+| [docs/glow.md](docs/glow.md) | The glow bot: colours, halo, surprises, use in an app |
 | [docs/architecture.md](docs/architecture.md) | The engine, morphing and performance |
 | [docs/measurements.md](docs/measurements.md) | Why the numbers are what they are |
 | [docs/export.md](docs/export.md) | Export to SVG, PNG, GIF and MP4 |
@@ -113,9 +145,9 @@ GIF or MP4. `#planche` shows the 14 states side by side.
 
 Bloub has two licenses. [LICENSE](LICENSE) lists the files of each part.
 
-- The plush and OpenBot parts use the [PolyForm Noncommercial License 1.0.0](LICENSE-PLUSH.md):
-  the `/plush`, `/plush/appearance`, `/openbot` and `/openbot/appearance` entries,
-  their images, the felt workshop and the plush tools. You may not use them, or
+- The plush, glow and OpenBot parts use the [PolyForm Noncommercial License 1.0.0](LICENSE-PLUSH.md):
+  the `/plush`, `/glow` and `/openbot` entries, their `/appearance` entries, their images,
+  the felt workshop, the glow gallery and the plush and glow tools. You may not use them, or
   copies or changed versions of them, for a commercial purpose. For a commercial
   license, contact licenses@openbot.run. The plush characters, their textures and
   the OpenBot face are copyright 2026 Synthetify Labs.

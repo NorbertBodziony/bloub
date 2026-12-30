@@ -1,28 +1,11 @@
+import { loadImage, toileEnData } from '../image-data.js'
 import { BODY_EDGE_ALPHA, bodyTintRamp, tintRamp } from './tint.js'
+
+export { loadImage }
 
 export type TintPart = 'body' | 'ball'
 
 const cache = new Map<string, Promise<string>>()
-
-function enData(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const lecteur = new FileReader()
-    lecteur.onload = () =>
-      typeof lecteur.result === 'string' ? resolve(lecteur.result) : reject(new Error('plush: teinture illisible'))
-    lecteur.onerror = () => reject(lecteur.error ?? new Error('plush: teinture illisible'))
-    lecteur.readAsDataURL(blob)
-  })
-}
-
-export function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`plush: image introuvable ${url}`))
-    img.src = url
-  })
-}
 
 export function tinted(url: string, hex: string, part: TintPart): Promise<string> {
   const clef = `${part} ${hex.toLowerCase()} ${url}`
@@ -48,9 +31,7 @@ export function tinted(url: string, hex: string, part: TintPart): Promise<string
         if (alpha < edge) px[i + 3] = Math.max(0, 2 * alpha - edge)
       }
       ctx.putImageData(data, 0, 0)
-      return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92)).then((blob) =>
-        blob ? enData(blob) : canvas.toDataURL()
-      )
+      return toileEnData(canvas, 0.92)
     })
 
     pending.catch(() => cache.delete(clef))
