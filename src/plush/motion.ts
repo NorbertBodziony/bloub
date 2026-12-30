@@ -3,6 +3,7 @@ import { BotEngine, type Look } from '../bot/engine.js'
 import { EXPRESSION_BY_ID, type BotExpression, type ExpressionId } from '../bot/expressions.js'
 import { blinkScale } from '../bot/face.js'
 import { clamp, easings, lerp, TAU } from '../bot/math.js'
+import { RAYON } from '../bot/repere.js'
 import { dotPulse, STATE_BY_ID, type StateId } from '../bot/states.js'
 import type { GazeScript } from '../ui/gaze.js'
 import type { PlushPad, PlushState } from './catalogue.js'
@@ -89,8 +90,8 @@ export const shake = (t: number): number =>
  * vers le regard de l'etat, et le « non » de `failed` par-dessus. Le « non » passe par `spin`,
  * qui s'ajoute au lacet quel que soit `mix` : il secoue le regard de la pose, pas une cible.
  */
-export function enter(from: Look, state: PlushState): GazeScript {
-  const g = glide(from, lookOf(state), morphOf(state))
+export function enter(from: Look, state: PlushState, to: Look = lookOf(state)): GazeScript {
+  const g = glide(from, to, morphOf(state))
   if (state !== 'failed') return g
   return (t) => {
     const l = g(t)
@@ -493,4 +494,16 @@ export function sleepZs(track: DotsTrack, t: number): PlushZ[] {
     })
   }
   return out
+}
+
+/** epaisseur du trait d'un « z », en fraction de son cote */
+export const Z_TRAIT = 0.24
+const r1 = (v: number) => Math.round(v * 10) / 10
+
+/** Le trace d'un « z », un trait d'encre a bouts ronds, en unites du viewBox. */
+export function zPath({ x, y, size }: PlushZ): string {
+  const h = (size * RAYON) / 2
+  const cx = x * RAYON
+  const cy = y * RAYON
+  return `M${r1(cx - h)},${r1(cy - h)}H${r1(cx + h)}L${r1(cx - h)},${r1(cy + h)}H${r1(cx + h)}`
 }

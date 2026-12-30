@@ -1,11 +1,11 @@
 import { fileURLToPath, URL } from 'node:url'
 import solid from '@solidjs/vite-plugin'
 import { defineConfig } from 'vite'
-import { imagesPeluche, packageEntries } from './vite.lib.config.ts'
+import { imagesDuPaquet, packageEntries } from './vite.lib.config.ts'
 
 export default defineConfig({
   publicDir: false,
-  plugins: [solid({ ssr: true }), imagesPeluche(false)],
+  plugins: [solid({ ssr: true }), imagesDuPaquet(false)],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },

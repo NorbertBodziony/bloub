@@ -41,6 +41,23 @@ export const plushConsumer = (
   </>
 )
 
+// les personnages lumineux, par leur sous-chemin
+import { GLOW_BADGES, GLOW_CHARACTERS, GlowBadge, GlowBot, type GlowBotRef } from '@norbert_bodziony/bloub/glow'
+import { glowColors } from '@norbert_bodziony/bloub/glow/appearance'
+
+export const glowColor = glowColors('cloud', { look: 'sunset' }).glow
+let glowRef: GlowBotRef | undefined
+export const pokeGlow = () => glowRef?.poke('hat')
+export const glowConsumer = (
+  <>
+    <GlowBot character={GLOW_CHARACTERS[0]!.id} state="thinking" expression="heureux" size={96} />
+    <GlowBot character="octopus" look="grape" eyes="dark" glow={0.6} surprises ref={(value) => { glowRef = value }} />
+    <GlowBot character="moon" color="#3b93f0" transition="pop" fps={12} frozenAt={0} glow={false} />
+    <GlowBadge kind={GLOW_BADGES[0]!} size={16} ring="#121214" />
+    <GlowBadge kind="count" color="#3b93f0" glow={0.5}>{3}</GlowBadge>
+  </>
+)
+
 export const openBotConsumer = (
   <>
     <BloubBot {...OPENBOT_AVATAR} size={OPENBOT_MARK.size} state="idle" />

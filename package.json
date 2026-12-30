@@ -1,7 +1,7 @@
 {
   "name": "@norbert_bodziony/bloub",
   "private": false,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "description": "SVG recreation of the x.ai bot avatar. One shape morphing through 14 states, measured off the reference video frame by frame.",
   "license": "MIT AND PolyForm-Noncommercial-1.0.0",
@@ -35,6 +35,10 @@
     "dist/package/openbot-server.js",
     "dist/package/openbot-appearance.js",
     "dist/package/openbot-appearance-server.js",
+    "dist/package/glow.js",
+    "dist/package/glow-server.js",
+    "dist/package/glow-appearance.js",
+    "dist/package/glow-appearance-server.js",
     "dist/package/chunks",
     "dist/package/assets",
     "dist/package/types"
@@ -70,6 +74,18 @@
       "browser": "./dist/package/appearance.js",
       "import": "./dist/package/appearance-server.js",
       "default": "./dist/package/appearance-server.js"
+    },
+    "./glow": {
+      "types": "./dist/package/types/glow/index.d.ts",
+      "browser": "./dist/package/glow.js",
+      "import": "./dist/package/glow-server.js",
+      "default": "./dist/package/glow-server.js"
+    },
+    "./glow/appearance": {
+      "types": "./dist/package/types/glow/appearance.d.ts",
+      "browser": "./dist/package/glow-appearance.js",
+      "import": "./dist/package/glow-appearance-server.js",
+      "default": "./dist/package/glow-appearance-server.js"
     }
   },
   "sideEffects": false,

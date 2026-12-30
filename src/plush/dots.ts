@@ -43,14 +43,14 @@ export interface DotNode {
  * dans sa boite, qui peut etre plus haute que large. Tout est en fraction de la largeur, les
  * marges en pourcentage le sont aussi.
  */
-export function dotNodes(): DotNode[] {
+export function dotNodes(px = THINK_X, py = THINK_Y): DotNode[] {
   const cote = ((2 * DOT_R) / BOULE) * THINK_SCALE
   const part = (v: number) => `${((v * RAYON) / (2 * DEMI_VIEWBOX)) * 100}%`
   return DOT_X.map((x) => {
     const wrapper = document.createElement('span')
     const image = document.createElement('img')
-    const gauche = part(THINK_X + x * THINK_SCALE - cote / 2)
-    const haut = part(THINK_Y - cote / 2)
+    const gauche = part(px + x * THINK_SCALE - cote / 2)
+    const haut = part(py - cote / 2)
     wrapper.style.cssText = `position:absolute;left:50%;top:50%;width:${part(cote)};aspect-ratio:1;margin:${haut} 0 0 ${gauche}`
     image.style.cssText = `display:block;width:100%;height:100%;opacity:${REPOS.opacity}`
     image.alt = ''

@@ -57,7 +57,15 @@ try {
     'dist/package/assets/fred-oeil0-y.webp',
     'dist/package/assets/openbot-charcoal-left.webp',
     'dist/package/assets/openbot-charcoal-right.webp',
-    'dist/package/assets/boule.webp'
+    'dist/package/assets/boule.webp',
+    'dist/package/glow.js',
+    'dist/package/glow-server.js',
+    'dist/package/types/glow/index.d.ts',
+    'dist/package/glow-appearance.js',
+    'dist/package/glow-appearance-server.js',
+    'dist/package/types/glow/appearance.d.ts',
+    'dist/package/assets/glow-corps-openbot.webp',
+    'dist/package/assets/glow-halo-moon.webp'
   ]) {
     if (!packedPaths.includes(required)) throw new Error(`Missing package file: ${required}`)
   }
@@ -135,7 +143,7 @@ export const controller = () => bot
   run('bun', ['install'], consumer)
   const installed = join(consumer, 'node_modules', rootPackage.name)
   const textures = ['forme-carre', 'openbot-charcoal-left', 'openbot-charcoal-right', 'boule']
-  for (const name of ['plush.js', 'plush-server.js', 'openbot.js', 'openbot-server.js']) {
+  for (const name of ['plush.js', 'plush-server.js', 'openbot.js', 'openbot-server.js', 'glow.js', 'glow-server.js']) {
     const file = 'dist/package/' + name
     const code = readFileSync(join(installed, file), 'utf8')
     const paths = [...code.matchAll(/new URL\(\s*["'`]([^"'`?]+\.webp)(?:\?[^"'`]*)?["'`]/g)]
@@ -146,12 +154,17 @@ export const controller = () => bot
           throw new Error(name + ' cannot resolve ' + id + '.webp in the package')
         }
       }
-    } else if (paths.length < 12 || paths.some((path) => path.includes('openbot-'))) {
+    } else if (name.startsWith('glow')) {
+      if (paths.length < 32 || paths.some((path) => !path.includes('/glow-'))) {
+        throw new Error(name + ' has an unexpected set of images')
+      }
+    } else if (paths.length < 12 || paths.some((path) => /\/(openbot|glow)-/.test(path))) {
       throw new Error(name + ' has an unexpected set of plush images')
     }
     const missing = paths.filter((path) => !packedPaths.includes(path))
     if (missing.length) throw new Error(name + ' refers to missing files: ' + missing.join(', '))
-    if (/data:image/.test(code)) throw new Error(name + ' inlines an image')
+    // la bille des points de `glow` est un petit SVG ecrit dans le code : ce n'est pas une image du paquet
+    if (/data:image\/(?!svg)/.test(code)) throw new Error(name + ' inlines an image')
   }
 
   const mainFiles = ['dist/package/index.js', 'dist/package/server.js']
@@ -160,7 +173,9 @@ export const controller = () => bot
     const imports = [...code.matchAll(/from ?"(\.\/[^"]+)"/g)].map((m) => join(dirname(file), m[1]))
     for (const path of [file, ...imports]) {
       const text = readFileSync(join(installed, path), 'utf8')
-      if (/\.webp|PlushBot|plush/i.test(text)) throw new Error(`${path} pulls plush code into the main entry`)
+      if (/\.webp|PlushBot|plush|GlowBot|glow-/i.test(text)) {
+        throw new Error(`${path} pulls plush or glow code into the main entry`)
+      }
     }
   }
 
@@ -168,7 +183,9 @@ export const controller = () => bot
     'dist/package/appearance.js',
     'dist/package/appearance-server.js',
     'dist/package/openbot-appearance.js',
-    'dist/package/openbot-appearance-server.js'
+    'dist/package/openbot-appearance-server.js',
+    'dist/package/glow-appearance.js',
+    'dist/package/glow-appearance-server.js'
   ])
   for (const file of pending) {
     const code = readFileSync(join(installed, file), 'utf8')
@@ -218,8 +235,8 @@ render(
   run('bunx', ['tsc', '--noEmit'], consumer)
   run('bunx', ['vite', 'build', '--outDir', 'dist-plush'], consumer)
   const plushAssets = readdirSync(join(consumer, 'dist-plush', 'assets'))
-  if (plushAssets.some((name) => name.startsWith('openbot-'))) {
-    throw new Error('The plush entry includes OpenBot images')
+  if (plushAssets.some((name) => /^(openbot|glow)-/.test(name))) {
+    throw new Error('The plush entry includes OpenBot or glow images')
   }
   for (const image of ['nexo-corps', 'nexo-oeil0', 'boule']) {
     if (!plushAssets.some((name) => name.startsWith(image) && name.endsWith('.webp'))) {
@@ -275,6 +292,48 @@ for (const preset of [OPENBOT_AVATAR, OPENBOT_PLUSH_AVATAR]) {
     assert.ok(svg.includes(OPENBOT_MARK.eyes.right))
     assert.doesNotMatch(svg, /file:|NaN|undefined/)
   }
+}`
+    ],
+    consumer
+  )
+
+  /* Les personnages lumineux : leurs images et aucune autre, et un premier rendu complet sans DOM. */
+  writeFileSync(
+    join(source, 'main.tsx'),
+    `import { render } from '@solidjs/web'
+import { GlowBot } from '@norbert_bodziony/bloub/glow'
+
+render(
+  () => <GlowBot character="octopus" look="grape" surprises />,
+  document.getElementById('app')!
+)
+`
+  )
+  run('bunx', ['tsc', '--noEmit'], consumer)
+  run('bunx', ['vite', 'build', '--outDir', 'dist-glow'], consumer)
+  const glowImages = readdirSync(join(consumer, 'dist-glow', 'assets')).filter((name) => name.endsWith('.webp'))
+  if (glowImages.length < 32 || glowImages.some((name) => !name.startsWith('glow-'))) {
+    throw new Error(`Expected only the glow images. Found: ${glowImages.join(', ')}`)
+  }
+  run(
+    'node',
+    [
+      '--input-type=module',
+      '--eval',
+      `import assert from 'node:assert/strict'
+import { createComponent, renderToString } from '@solidjs/web'
+import { GlowBadge, GlowBot, GLOW_BADGES, GLOW_CHARACTERS, GLOW_STATES } from '@norbert_bodziony/bloub/glow'
+for (const { id } of GLOW_CHARACTERS) {
+  for (const state of GLOW_STATES) {
+    const svg = renderToString(() => createComponent(GlowBot, { character: id, state, frozenAt: 1 }))
+    assert.ok(svg.includes('glow-corps-' + id), id + ' has no body on the server')
+    assert.doesNotMatch(svg, /NaN|undefined/)
+  }
+}
+for (const kind of GLOW_BADGES) {
+  const badge = renderToString(() => createComponent(GlowBadge, { kind }))
+  assert.match(badge, /linear-gradient/)
+  assert.doesNotMatch(badge, /NaN|undefined/)
 }`
     ],
     consumer

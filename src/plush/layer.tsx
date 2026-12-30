@@ -1,17 +1,16 @@
-import { For, Show, createEffect, createMemo, untrack } from 'solid-js'
+import { For, Show, createEffect, createMemo } from 'solid-js'
 import type { BotLayerContext } from '../components/BloubBot.js'
 import { RAYON } from '../bot/repere.js'
 import PlushBody, { type PlushPassage } from './body.js'
 import type { PlushPad } from './catalogue.js'
-import { BOULE, dotNodes, pulseDot, revealDot } from './dots.js'
+import { BOULE } from './dots.js'
+import { dotsHtml } from './dots-host.js'
 import { padExtent, padPieces, type PadPiece } from './slices.js'
-import { dotsVisibility, faceGrowth, lidMask, matrixOf, restCapsule, unsquash, padFadeLevel, sleepZs, thinkingDots, type DotsTrack, type PadFade } from './motion.js'
+import { Z_TRAIT, dotsVisibility, faceGrowth, lidMask, matrixOf, restCapsule, unsquash, padFadeLevel, sleepZs, thinkingDots, zPath, type DotsTrack, type PadFade } from './motion.js'
 import { REPOS_APRES, rendu, type PlushTransition, type Rendu } from './transition.js'
 import { held } from '../solid-compat.js'
 import { memeContenu } from '../egal.js'
 
-/** epaisseur du trait d'un « z », en fraction de son cote */
-const Z_TRAIT = 0.24
 const r1 = (v: number) => Math.round(v * 10) / 10
 /** la couture d'un oeil ferme : fil sombre, creux et epaisseur en fraction de la largeur de l'oeil */
 const COUTURE = '#1c1a1d'
@@ -87,53 +86,7 @@ export default function PlushLayer(props: PlushLayerProps) {
    * Un bot fige n'a pas d'animation : ses points restent dans le `<svg>`.
    */
   const dotsHost = () => (props.frozen ? undefined : props.dotsHost)
-  const dotsVus = createMemo(() => {
-    frame()
-    return dotsVisibility(props.dots, props.context.time()) >= 1e-3
-  })
-  const surcouche = createMemo(() => {
-    const host = dotsHost()
-    return host && props.dot && dotsVus() ? { host, dots: dotNodes() } : null
-  })
-  createEffect(surcouche, (s) => {
-    if (!s) return
-    s.host.append(...s.dots.map((d) => d.wrapper))
-    return () => {
-      for (const d of s.dots) d.wrapper.remove()
-    }
-  })
-  createEffect(
-    () => [surcouche(), props.dot] as const,
-    ([s, href]) => {
-      if (s && href) for (const d of s.dots) d.image.src = href
-    }
-  )
-  const mouvement = createMemo(() => {
-    const s = surcouche()
-    const track = props.dots
-    if (!s) return null
-    return untrack(() => {
-      const t = props.context.time()
-      return s.dots.flatMap((d, i) => [revealDot(d.wrapper, track, t), pulseDot(d.image, t - track.phase, i)])
-    })
-  })
-  createEffect(mouvement, (animations) => {
-    if (!animations) return
-    return () => {
-      for (const a of animations) a.cancel()
-    }
-  })
-  // une animation finie reste finie : seules celles en cours s'arretent, seules les arretees repartent
-  createEffect(
-    () => [mouvement(), props.context.running()] as const,
-    ([animations, running]) => {
-      for (const a of animations ?? []) {
-        if (running) {
-          if (a.playState === 'paused') a.play()
-        } else if (a.playState === 'running') a.pause()
-      }
-    }
-  )
+  dotsHtml({ context: props.context, host: dotsHost, href: () => props.dot, track: () => props.dots })
 
   // hors de `thinking` et d'`asleep`, des listes vides a chaque image : par contenu, elles ne relancent rien
   const dots = createMemo(
@@ -352,16 +305,9 @@ export default function PlushLayer(props: PlushLayerProps) {
       {/* un trait d'encre a bouts ronds, comme une couture ; en unites du viewBox */}
       <For each={zs()} keyed={false}>
         {(z) => {
-          const d = () => {
-            const { x, y, size } = z()
-            const h = (size * RAYON) / 2
-            const cx = x * RAYON
-            const cy = y * RAYON
-            return `M${r1(cx - h)},${r1(cy - h)}H${r1(cx + h)}L${r1(cx - h)},${r1(cy + h)}H${r1(cx + h)}`
-          }
           return (
             <path
-              d={d()}
+              d={zPath(z())}
               fill="none"
               stroke={props.context.ink()}
               stroke-width={r1(z().size * RAYON * Z_TRAIT)}

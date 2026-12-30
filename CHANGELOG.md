@@ -5,6 +5,22 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-30
+
+### Added
+
+- `@norbert_bodziony/bloub/glow`: `GlowBot`, 24 glowing characters (`openbot`, `mushroom`,
+  `cloud`, `octopus`, `dino`, `moon`, `star`, `king`, `flame`, `drop`, `ghost`, `cat`, `bunny`,
+  `frog`, `planet`, `sprout`, `heart`, `crystal`, `flower`, `bolt`, `wizard`, `cactus`, `cowboy`,
+  `pumpkin`) with five colour sets each or any colour, light or dark eyes, a halo (`glowFit` keeps
+  it inside the bot's square), the seven states of `PlushBot`, and easter eggs on click with
+  `surprises`: a signature act for each character, such as a ghost that vanishes or a pumpkin that
+  lights up. `motion` makes the body breathe and lean a little; it is off by default.
+- `GlowBadge` in the same entry: nine status badges to put on an avatar (dots at work, a question,
+  a count, a failure…) in the style of the glowing characters, without images.
+- `@norbert_bodziony/bloub/glow/appearance`: the same characters' images, places and colours
+  without DOM or Solid, for a native or server renderer.
+
 ## [0.9.0] — 2026-12-22
 
 ### Added
